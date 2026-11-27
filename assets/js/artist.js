@@ -54,6 +54,7 @@ menuItems.forEach((menuItem, index) => {
 
 /*Render data from json */
 const artists=JSON.parse(sessionStorage.getItem("artists"));
+const mediaQuery = window.matchMedia("(min-width: 1025px)");
 let filteredArtists=artists;
 
 const artistCardWrapper=document.querySelector(".artist-card-wrapper")
@@ -136,7 +137,9 @@ function renderArtists(){
   }
   const artistCards=document.querySelectorAll(".artist-card");
   if(artistCards){
+
     hoverCards();
+    
     selectCards();
   }
     
@@ -148,42 +151,51 @@ renderArtists();
 
 /*Filter functions */
 
-
 let originalArtists = [...artists];
 let currentSort = "default";
 const filterBtn=document.querySelector(".filter-btn")
 const filterDropdown = document.querySelector(".filter-dropdown");
 const searchInput = document.querySelector(".search-input");
+const sortBtn=document.querySelector(".sort-btn-wrapper");
+const sortDropdown = document.querySelector(".sort-dropdown");
 const sortItems = document.querySelectorAll(".sort-dropdown-list-item");
 
 filterBtn.addEventListener("click",()=>{
   filterDropdown.classList.toggle("active")
 })
 
+document.addEventListener("click", (e) => {
+  if (!filterDropdown.contains(e.target) && !filterBtn.contains(e.target)) {
+    filterDropdown.classList.remove("active");
+  }
+});
+
 //menu click
-
 document.querySelectorAll(".menu-item").forEach(menu => {
-
   const header = menu.querySelector(":scope > .filter-toggle");
-
+  const img=menu.querySelector(".down-arrow");
   header.addEventListener("click", () => {
 
     document.querySelectorAll(".menu-item").forEach(m=>{
+
       if(m!==menu){
         m.classList.remove("active");
-
+        m.querySelector(".down-arrow").classList.remove("active");
         m.querySelectorAll(".child-menu-item")
           .forEach(li=>li.classList.remove("active"));
       }
     });
 
     menu.classList.toggle("active");
+    img.classList.toggle("active");
+
     applyFilters();
   });
 
   // open sub section
   menu.querySelectorAll(".submenu-item").forEach(sub=>{
     const subHead = sub.querySelector(".filter-label");
+    const img=subHead.querySelector(".down-arrow");
 
     subHead.addEventListener("click", e=>{
       e.stopPropagation();
@@ -194,6 +206,7 @@ document.querySelectorAll(".menu-item").forEach(menu => {
         });
 
       sub.classList.toggle("active");
+      img.classList.toggle("active");
     });
   });
 
@@ -201,7 +214,6 @@ document.querySelectorAll(".menu-item").forEach(menu => {
 
 //filter
 filterDropdown.addEventListener("click", e=>{
-
   if(!e.target.classList.contains("child-menu-item")) return;
 
   e.target.classList.toggle("active");
@@ -224,13 +236,17 @@ sortItems.forEach(item=>{
     currentSort = item.dataset.sort;
     applySort();
     renderArtists();
+    sortDropdown.classList.remove("active");
   });
 });
-
+document.addEventListener("click", (e) => {
+    if (!sortDropdown.contains(e.target) && !sortBtn.contains(e.target)) {
+      sortDropdown.classList.remove("active");
+    }
+});
 
 //filter
 function applyFilters(){
-
   const activeMenu = document.querySelector(".menu-item.active");
 
   if(!activeMenu){
@@ -310,9 +326,15 @@ function applySort(){
     );
   }
 
-  if(currentSort==="descending"){
+  else if(currentSort==="descending"){
     filteredArtists.sort((a,b)=>
       b.name.localeCompare(a.name)
+    );
+  }
+  else {
+
+    filteredArtists = originalArtists.filter(artist =>
+      filteredArtists.includes(artist)
     );
   }
 }
@@ -375,6 +397,16 @@ artistCardContainer.addEventListener("mouseout", (e) => {
 });
 
 }
+
+ function checkWidth() {
+    if (window.innerWidth > 1024) {
+      hoverCards()
+    } 
+  }
+
+
+
+window.addEventListener("resize", checkWidth);
 
 
 

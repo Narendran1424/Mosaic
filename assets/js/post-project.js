@@ -34,7 +34,6 @@ postProjectBtn.addEventListener('click',(e)=>{
   
     if(validateProjectForm()){
        const data=getFormData()
-       console.log(data)
        addProject(data)
         
     }

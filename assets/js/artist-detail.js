@@ -179,9 +179,7 @@ function checkEllipsis(){
 
 //display workstyle data
 function displayWorkStyleData(data){
-  console.log(data.contact)
   if(data.time=="night"){
-    console.log("true")
     timeImg.src=`./assets/images/${data.time}.png`;
     timeImg.alt=`${data.time}`;
   }

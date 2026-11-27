@@ -1,7 +1,8 @@
 const loginBtn1=document.querySelector(".login-btn-1");
 const logoutBtn=document.querySelector(".logout-btn");
-const planOverlay=document.querySelector(".plan-overlay");
+const body=document.body;
 
+const steps=document.querySelectorAll(".step")
 const step1=document.querySelector(".step-1");
 const step2=document.querySelector(".step-2");
 const step3=document.querySelector(".step-3");
@@ -14,36 +15,93 @@ const step9=document.querySelector(".step-9");
 const step10=document.querySelector(".step-10");
 const step11=document.querySelector(".step-11");
 
-const back1Btn=step1.querySelector(".back-btn");
-const back2Btn=step2.querySelector(".back-btn");
-const back3Btn=step4.querySelector(".back-btn");
-const back4Btn=step5.querySelector(".back-btn");
-const back5Btn=step6.querySelector(".back-btn");
-const back6Btn=step7.querySelector(".back-btn");
-const back7Btn=step8.querySelector(".back-btn");
-const back8Btn=step9.querySelector(".back-btn");
-const back9Btn=step10.querySelector(".back-btn");
-const back10Btn=step11.querySelector(".back-btn");
+const actionBtnContainer=document.querySelector(".action-btn-container")
+const backBtn = document.querySelector(".back-btn");
+const continueBtn = document.querySelector(".continue-btn");
 
-
-
-const continue1Btn=step1.querySelector(".continue-btn");
-const continue2Btn=step2.querySelector(".continue-btn");
-const continue3Btn=step4.querySelector(".continue-btn");
-const continue4Btn=step5.querySelector(".continue-btn");
-const continue5Btn=step6.querySelector(".continue-btn");
-const continue6Btn=step7.querySelector(".continue-btn");
-const continue7Btn=step8.querySelector(".continue-btn");
-const continue8Btn=step9.querySelector(".continue-btn");
-const continue9Btn=step10.querySelector(".continue-btn");
-const continue10Btn=step11.querySelector(".continue-btn");
-
-
+let currentStep=0
 const userMail=step2.querySelector(".user-mail");
 const registerFormSecion=document.querySelector(".register-form-section");
 
+body.classList.add("not-active");
 step1.classList.add("active");
 step11.classList.remove("active");
+
+//scroll function
+function scrollTop(){
+  steps.forEach(step=>{
+    step.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  })
+  
+}
+
+//toast function
+function showToast(toast, bgcolor, message) {
+  scrollTop();
+  toast.querySelector("p").innerHTML = message;
+  toast.classList.remove("error");
+  toast.classList.remove("success");
+  toast.classList.add(bgcolor);
+  toast.classList.add("show");
+
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+//To Save all user data 
+function saveCompleteUserData(userId, sectionName, sectionData) {
+  const users = getRegisteredUsers();
+
+  let user = users.find(u => u.userId === userId);
+
+  if (!user) {
+    user = {
+      userId: userId, 
+      email: sectionData.email, 
+      personalDetails: {},
+      artists: {},
+      genres: [],
+      profile: {},
+      portfolio: {},
+      personality: {},
+      pickout: [],
+      workstyle:{},
+      publish: {},
+      
+    };
+    users.push(user);
+  }
+
+  user[sectionName] = sectionData;
+  users.push(user)
+  setRegisteredUsers(users);
+  return user;
+}
+
+function generateUserId() {
+  const users = getRegisteredUsers();
+  return users.length ? users.length+ 1 : 1;
+}
+
+function getRegisteredUsers() {
+  return JSON.parse(sessionStorage.getItem("registeredUsers")) || [];
+}
+
+function setRegisteredUsers(users) {
+  sessionStorage.setItem("registeredUsers", JSON.stringify(users));
+}
+
+function isEmailRegistered(emailVal) {
+  const users = getRegisteredUsers();
+  return users.some(
+    user => user.email === emailVal
+  );
+}
 
 
 // Step 1 
@@ -85,7 +143,7 @@ let selectedYear=new Date().getFullYear();
 
   const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
  
-
+//create datepicker
 function createDatepicker(datePicker) {
   const monthNameEl = datePicker.querySelector(".month-name");
   const datesContainer = datePicker.querySelector(".dates");
@@ -124,7 +182,6 @@ function createDatepicker(datePicker) {
 
   yearToggle.addEventListener("click", (e) => {
     e.stopPropagation();
-
     yearDropdown.classList.toggle("active");
     const datePickerCalendar=datePicker.querySelector(".datepicker-calendar");
     datePickerCalendar.classList.toggle("not-active");
@@ -210,7 +267,6 @@ function createDatepicker(datePicker) {
 
         getSelectedDate(datePicker);
         validDateInput(datePicker);
-        validateDetailForm();
 
         datePicker.classList.remove("active");
       });
@@ -242,14 +298,12 @@ function createDatepicker(datePicker) {
     });
   });
 
-  // document.addEventListener("click", () => {
-  //   yearDropdown.classList.remove("active");
-  // });
-
   renderCalendar();
   setYearDropdownHeight(datePicker);
    
 }
+
+//updating height for year dropdown
 
 function setYearDropdownHeight(datePicker) {
   const calendar = datePicker.querySelector(".datepicker-calendar");
@@ -271,34 +325,35 @@ const datepicker=step1.querySelector(".datepicker");
 
 createDatepicker(datepicker)
 
-
 const days=datepicker.querySelector(".days")
-    for(let i=0;i<DAYS.length;i++){
-    const dayEl=document.createElement("span");
-    dayEl.className="day"
-    dayEl.textContent=DAYS[i];
-    days.appendChild(dayEl);
+for(let i=0;i<DAYS.length;i++){
+  const dayEl=document.createElement("span");
+  dayEl.className="day"
+  dayEl.textContent=DAYS[i];
+  days.appendChild(dayEl);
 }
 
 function getSelectedDate(datePicker){
-   const monthNameEl=datePicker.querySelector(".month-name")
+  const monthNameEl=datePicker.querySelector(".month-name")
   const MonthArr=monthNameEl.textContent.split(" ")
-    selectedMonth=Number(MONTHS.findIndex(m => m === MonthArr[0]))+1
-    selectedMonth=padZero(selectedMonth)
-      const dates=datePicker.querySelectorAll(".dates .date");
-      dates.forEach(d=>{
-      if(d.classList.contains("current-day")){
-        selectedDatee=padZero(Number(d.textContent))
-      }
-    })
+  selectedMonth=Number(MONTHS.findIndex(m => m === MonthArr[0]))+1
+  selectedMonth=padZero(selectedMonth)
+  const dates=datePicker.querySelectorAll(".dates .date");
+  dates.forEach(d=>{
+    if(d.classList.contains("current-day")){
+      selectedDatee=padZero(Number(d.textContent))
+    }
+  })
 
 
-    const parentEl=datePicker.parentElement;
-    const dateInp=parentEl.querySelector(".date-input");
-    dateInp.value=`${selectedYear}-${selectedMonth}-${selectedDatee}`;
-    const dateText=parentEl.querySelector(".date-text");
-    dateText.childNodes[0].textContent=`${selectedYear}-${selectedMonth}-${selectedDatee}`;
+  const parentEl=datePicker.parentElement;
+  const dateInp=parentEl.querySelector(".date-input");
+  dateInp.value=`${selectedYear}-${selectedMonth}-${selectedDatee}`;
+  const dateText=parentEl.querySelector(".date-text");
+  dateText.childNodes[0].textContent=`${selectedYear}-${selectedMonth}-${selectedDatee}`;
 }
+
+//validate dateinput
 
 function  validDateInput(datePicker){
   const parentEl=datePicker.parentElement;
@@ -307,19 +362,23 @@ function  validDateInput(datePicker){
   const errorElement = formGroup.querySelector(".error");
   if(dateInp.value==""){
     formGroup.classList.add("error");
+    errorElement.textContent="";
   } else {
     formGroup.classList.remove("error");
+    errorElement.textContent=""
+  
   }
 }
 
+//datepicker open and close funtcion
 
 dateText.addEventListener("click", () => {
-    const parentContainer = dateText.parentElement;
-    const datePicker = parentContainer.querySelector(".datepicker");
+  const parentContainer = dateText.parentElement;
+  const datePicker = parentContainer.querySelector(".datepicker");
 
-    datePicker.classList.toggle("active");
+  datePicker.classList.toggle("active");
 
-    datePicker._trigger = dateText;
+  datePicker._trigger = dateText;
 });
 
 
@@ -335,6 +394,7 @@ document.addEventListener("click", (e) => {
     }
 
 });
+
 
 //Validate detail form
 const detailForm=step1.querySelector(".detail-form");
@@ -403,7 +463,6 @@ function validateDetailForm(){
       }
     }
   });
-
   return isValid;
 }
 
@@ -453,67 +512,33 @@ function validatePassword(passwordVal, formGroup, errorElement){
     errorElement.textContent = "Please enter the password";
     return false;
   } else if (passwordVal.length < 8) {
-      formGroup.classList.add("error");
-      errorElement.textContent = "Min 8 characters required";
-      return false;
+    formGroup.classList.add("error");
+    errorElement.textContent = "Min 8 characters required";
+    return false;
   } else if (!/[A-Z]/.test(passwordVal)) {
-      formGroup.classList.add("error");
-      errorElement.textContent = "Need one uppercase letter";
-      return false;
+    formGroup.classList.add("error");
+    errorElement.textContent = "Need one uppercase letter";
+    return false;
   } else if (!/[0-9]/.test(passwordVal)) {
-      formGroup.classList.add("error");
-      errorElement.textContent = "Need 1 number";
-      return false;
+    formGroup.classList.add("error");
+    errorElement.textContent = "Need 1 number";
+    return false;
   } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(passwordVal)) {
-      formGroup.classList.add("error");
-      errorElement.textContent = "Need  atleast one special character";
-      return false;
+    formGroup.classList.add("error");
+    errorElement.textContent = "Need  atleast one special character";
+    return false;
   } else {
-      formGroup.classList.remove("error");
-      errorElement.textContent = "";
-      return true;
+    formGroup.classList.remove("error");
+    errorElement.textContent = "";
+    return true;
   }
 }
 
-//mobile number validation function 
-// function formatmobileNumber(value) {
-//   const cleaned = value.replace(/[^+\d]/g, "");
-
-//   const match = cleaned.match(/^\+(\d{1,3})(\d{0,10})$/);
-//   if (!match) return cleaned;
-
-//   const country = match[1];
-//   const number = match[2];
-
-//   const part1 = number.slice(0, 3);
-//   const part2 = number.slice(3, 7);
-//   const part3 = number.slice(7, 10);
-
-//   let formatted = `+${country}`;
-//   if (part1) formatted += ` (${part1})`;
-//   if (part2) formatted += ` - ${part2}`;
-//   if (part3) formatted += ` ${part3}`;
-
-//   return formatted;
-// }
-// const countrySelect = document.getElementById("countryCode");
-// const countryDisplay = document.getElementById("countryDisplay");
-
-// countryDisplay.addEventListener("click", () => {
-//   countrySelect.focus();
-//   countrySelect.click();
-// });
-
-// countrySelect.addEventListener("change", () => {
-//   countryDisplay.textContent = countrySelect.value;
-// });
-
-
+//validate mobile input
 function validateMobile(mobileVal, formGroup, errorElement, inputElement) {
 
   const cleaned = mobileVal.replace(/[^\d]/g, "");
   
-
   if (cleaned !== mobileVal && inputElement) {
     inputElement.value = cleaned;
   }
@@ -543,68 +568,96 @@ function validateMobile(mobileVal, formGroup, errorElement, inputElement) {
 }
 
 
-//input listener to the form inputs
+//input listener to the detail form inputs
 let realPassword = ""; 
 let crtPassword = "";
 
 detailInputs.forEach(inp => {
-  inp.addEventListener('input', () => {
-    validateDetailForm();
+  inp.addEventListener('input', (e) => {
+    const value=inp.value;
+    const formGroup = inp.closest(".form-group");
+    const errorElement = formGroup.querySelector(".error");
+     if (value === "") {
+        formGroup.classList.add("error");
+        errorElement.textContent = `please enter the ${inp.name}`;
+      }
+     else if (inp.name === "email") {
+        if (!validateEmailField(inp)) {
+          isValid = false;
+        }
+      }
+      else if (inp.id === "password") {
+
+        const inputLength = inp.value.length;
+        const realLength = realPassword.length;
+
+        if (inputLength > realLength) {
+          const addedChar = e.data;
+          if (addedChar) {
+            realPassword += addedChar;
+          }
+        } 
+        else if(inputLength==0){
+          realPassword="";
+        }
+        else {
+          realPassword = realPassword.slice(0, inputLength);
+        }
+
+        inp.value = "*".repeat(realPassword.length);
+
+        const passwordValidation = validatePassword(realPassword, formGroup, errorElement);
+
+        if (!passwordValidation) {
+          isValid = false;
+        }
+      }
+
+      else if(inp.id === "correct-password"){
+        const inputLength = inp.value.length;
+        const crtLength = crtPassword.length;
+        const char = e.data;
+         if (inputLength > crtLength) {
+          const addedChar = e.data;
+          if (addedChar) {
+            crtPassword += addedChar;
+          }
+        } 
+        else if(inputLength==0){
+          crtPassword="";
+        }
+        else {
+          crtPassword = crtPassword.slice(0, inputLength);
+        }
+
+        inp.value = "*".repeat(crtPassword.length);
+        if(crtPassword !== realPassword){
+          isValid = false;
+          formGroup.classList.add("error");
+          errorElement.textContent = "Passwords do not match";
+        } else if(crtPassword === ""){
+          isValid = false;
+          formGroup.classList.add("error");
+          errorElement.textContent = "Please confirm your password";
+        } else {
+          formGroup.classList.remove("error");
+          errorElement.textContent = "";
+        }
+      }
+      else if(inp.id === "mobile"){
+        const mobileValidation = validateMobile(value, formGroup, errorElement,inp);
+        if(!mobileValidation){
+          isValid = false;
+        }
+      }
+       else {
+        formGroup.classList.remove("error");
+        errorElement.textContent = "";
+      }
   });
-  if(inp.id === "password"){
-    inp.addEventListener("input", (e) => {
-      const char = e.data;
-
-      if (char) {
-        realPassword += char;
-      } else {
-        realPassword = realPassword.slice(0, -1);
-      }
-      
-      inp.value = "*".repeat(realPassword.length);
-      validateDetailForm(); 
-    });
-  }
-  if(inp.id === "correct-password"){
-    inp.addEventListener("input", (e) => {
-      const char = e.data;
-
-      if (char) {
-        crtPassword += char;
-      } else {
-        crtPassword = crtPassword.slice(0, -1);
-      }
-      inp.value = "*".repeat(crtPassword.length);
-      validateDetailForm(); 
-    });
-  }
-
-  // if(inp.id==="mobile"){
-  //   inp.addEventListener("input", (e) => {
-  //     const input = e.target;
-
-  //     let cleaned = input.value.replace(/[^+\d]/g, "");
-
-  //     if (cleaned.indexOf("+") > 0) {
-  //       cleaned = "+" + cleaned.replace(/\+/g, "");
-  //     }
-  //     const digitsCount = cleaned.replace(/\D/g, "").length;
-
-  //     if (digitsCount > MAX_DIGITS) {
-  //       input.value = input.dataset.prev || "";
-  //       return;
-  //     }
-
-
-  //     input.dataset.prev = cleaned;
-
-  //     input.value = formatmobileNumber(cleaned);
-  //   });
-  // }
-
 });
 
-//get data from the inputs
+//get data from the detail form inputs
 function getdetailFormData() {
   const detailFormData = {};
   detailInputs.forEach((input) => {
@@ -618,7 +671,7 @@ function getdetailFormData() {
   return detailFormData;
 }
 
-//delete all the data from the form inputs
+//delete all the data from the detail form inputs
 function delFormData(){
   detailForm.reset();
   detailInputs.forEach(input=>{
@@ -631,108 +684,42 @@ function delFormData(){
   datepicker.querySelector(".year-toggle").innerHTML=`${new Date().getFullYear()} <img class="down-arrow" src="./assets/images/down-arrow.png" alt="down arrow">`
   dateText.childNodes[0].textContent="yyyy-mm-dd";
 }
-//Form submit function
+
+//detail form submit function
 let userData;
 let verificationCode;
-continue1Btn.addEventListener('click',async()=>{
-  if (validateDetailForm()) {
-    userData  = getdetailFormData();
-    
+
+async function handleStep1(){
+    if (!validateDetailForm()) {
+    return false;
+  }
+  userData  = getdetailFormData();
     
     verificationCode=generateVerificationCode();
     const result = await sendVerificationEmail(userData.email, verificationCode);
-    continue1Btn.removeAttribute("disabled");
+    continueBtn.removeAttribute("disabled");
     const toast=step1.querySelector(".toast-container");
-    if (result.success) {
-      userMail.value=userData.email;
-      step1.classList.remove("active");
-      step2.classList.add("active");
-      delFormData();
-    }
-    else{
+    if (!result.success) {
       showToast(
         toast,
         "error",
         "Failed to send verification email!"
       );
+      return false;
     }
+
+    userMail.value=userData.email;
+    step1.classList.remove("active");
+    step2.classList.add("active");
+    scrollTop();
+    return true;
    
-  }
-})
-
-function showToast(toast, bgcolor, message) {
-  const html=document.documentElement
-  html.scrollTo({ top: 0, behavior: "smooth" });
-  toast.querySelector("p").innerHTML = message;
-  toast.classList.remove("error");
-  toast.classList.remove("success");
-  toast.classList.add(bgcolor);
-  toast.classList.add("show");
-
-
-  setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
-}
-
-back1Btn.addEventListener("click",()=>{
-  window.location.href="./index.html"
-  body.classList.add("not-active")
-  planOverlay.classList.add("active");
-})
-//To Save all user data 
-function saveCompleteUserData(userId, sectionName, sectionData) {
-  const users = getRegisteredUsers();
-
-  let user = users.find(u => u.userId === userId);
-
-  if (!user) {
-    user = {
-      userId: userId, 
-      email: sectionData.email, 
-      personalDetails: {},
-      artists: {},
-      genres: [],
-      profile: {},
-      portfolio: {},
-      personality: {},
-      pickout: [],
-      workstyle:{},
-      publish: {},
-      
-    };
-    users.push(user);
-  }
-
-  user[sectionName] = sectionData;
-
-  setRegisteredUsers(users);
-  return user;
-}
-
-function generateUserId() {
-  const users = getRegisteredUsers();
-  return users.length ? users[users.length - 1].userId + 1 : 1;
-}
-
-function getRegisteredUsers() {
-  return JSON.parse(sessionStorage.getItem("registeredUsers")) || [];
-}
-
-function setRegisteredUsers(users) {
-  sessionStorage.setItem("registeredUsers", JSON.stringify(users));
-}
-
-function isEmailRegistered(emailVal) {
-  const users = getRegisteredUsers();
-  return users.some(
-    user => user.email === emailVal
-  );
 }
 
 
-//Step2 Email verification
+//Step 2 Email verification
 const editEmailBtn=step2.querySelector(".edit-email-btn");
+const verifyWrapper=step2.querySelector(".email-verify-wrapper");
 editEmailBtn.addEventListener('click',()=>{
   userMail.removeAttribute("readonly");
   userMail.focus();
@@ -763,7 +750,7 @@ async function sendVerificationEmail(email, code) {
     to_email: email,
     code: code
   };
-  continue1Btn.setAttribute("disabled","true");
+  continueBtn.setAttribute("disabled","true");
   try {
     const response = await emailjs.send(
       EMAILJS_CONFIG.serviceId,
@@ -799,6 +786,7 @@ codeInput.addEventListener('input', () => {
 
 // Resend Code 
 resendBtn.addEventListener('click', async () => {
+  const errorElement=verifyWrapper.querySelector(".error");
   userMail.setAttribute("readonly",true);
   userData.email=userMail.value;
 
@@ -843,37 +831,30 @@ function validateVerificationCode(codeVal) {
   return false;
 }
 
-continue2Btn.addEventListener('click', () => {
-  const verifyWrapper=step2.querySelector(".email-verify-wrapper");
+function handleStep2(){
   const error=verifyWrapper.querySelector(".error");
   const codeVal=codeInput.value
-  // if(codeVal==""){
-  //   error.textContent="please enter the code";
-  // }
   if (validateVerificationCode(codeVal)) {
-    codeInput.value="";
     error.textContent="";
     
     let userId = sessionStorage.getItem("currentUserId");
     if (!userId) {
-        userId = generateUserId();
-        sessionStorage.setItem("currentUserId", userId);
+      userId = generateUserId();
+      sessionStorage.setItem("currentUserId", userId);
     } else {
       userId = Number(userId);
     }
     saveCompleteUserData(userId, "personalDetails", userData);
     step2.classList.remove("active");
     step3.classList.add("active");
+    actionBtnContainer.classList.add("not-active");
+    scrollTop();
+    return true;
   } 
-});
+}
 
-back2Btn.addEventListener('click',()=>{
-  step2.classList.remove("active");
-  step1.classList.add("active");
-})
 
 //Step 3 login
-
 const loginBtn=step3.querySelector(".login-btn");
 
 loginBtn.addEventListener("click",()=>{
@@ -890,29 +871,33 @@ loginBtn.addEventListener("click",()=>{
   sessionStorage.setItem("loggedUser",JSON.stringify(loggedUser));
   step3.classList.remove("active");
   step4.classList.add("active");
+  actionBtnContainer.classList.remove("not-active");
+  currentStep++;
 });
 
 //step 4
 const artistInputs=step4.querySelectorAll("input[name='artist']");
 const artistChipContainer=step4.querySelector(".artist-chip-container");
-// const 
+
 const artistChips = {
   music: [
     "Singer","Composer","Songwriter","DJ","Rapper","Vocalist",
     "Instrumentalist","Producer","Audio Engineer","Studio Musician","Musician","Other"],
 
-  dance: [
+   dance: [
     "Choreographer","Dancer","Instructor","Freestyle",
     "Classical","Hip Hop","Contemporary","Ballet","Crew Member","Director","Other"
   ],
 
-  film: ["Actor","Actress","Director","Assistant Director","Editor",
+   film: [
+    "Actor","Actress","Director","Assistant Director","Editor",
     "Script Writer","Dialogue Writer","Producer","Executive Producer","Art Director",
     "Costume Designer","Makeup Artist","VFX Artist","Other"
   ]
+ 
 };
 
-
+//radio input function 
 artistInputs.forEach(inp=>{
   inp.addEventListener("change",()=>{
     if(inp.checked){
@@ -928,6 +913,7 @@ artistInputs.forEach(inp=>{
   })
 })
 
+//render artist chips based on selected artist
 function renderArtistChips(artists){
   artistChipContainer.innerHTML="";
   artists.forEach(artist=>{
@@ -936,12 +922,12 @@ function renderArtistChips(artists){
   getSelectedArtists();
 }
 
-
-
+//get the selected artist, and chip
 let selectedArtists={
   "artist":"",
   "selected":[]
 };
+
 function getSelectedArtists(){
   artistInputs.forEach(inp=>{
     if(inp.checked){
@@ -950,40 +936,39 @@ function getSelectedArtists(){
   })
 
   artistChipContainer.querySelectorAll(".chip").forEach(chip => {
-  chip.addEventListener("click", () => {
-    artistChipContainer.querySelectorAll(".chip").forEach(chip => chip.classList.remove("active"));
-    chip.classList.add("active");
+    chip.addEventListener("click", () => {
+      artistChipContainer.querySelectorAll(".chip").forEach(chip => chip.classList.remove("active"));
+      chip.classList.add("active");
 
-    selectedArtists.selected = [...artistChipContainer.querySelectorAll(".chip")]
-      .find(c => c.classList.contains("active"))?.textContent
+      selectedArtists.selected = [...artistChipContainer.querySelectorAll(".chip")]
+        .find(c => c.classList.contains("active"))?.textContent
 
-  })
+    })
   });
 }
 
 getSelectedArtists();
 
-continue3Btn.addEventListener("click",()=>{
-  const error=step4.querySelector(".error");
-  if(selectedArtists.selected.length==0){
-    error.textContent="please select atleast one artist"
-  }
-  else if(selectedArtists.selected.length>0){
+function handleStep4(){
+  const error = step4.querySelector(".error");
 
-  error.textContent=""
-  artistChipContainer.querySelectorAll(".chip").forEach(chip=>chip.classList.remove("active"))
+  if (selectedArtists.selected.length === 0) {
+    error.textContent = "Please select at least one artist";
+    return false;  
+  }
+
+  error.textContent = "";
+
   const userId = Number(sessionStorage.getItem("currentUserId"));
-    saveCompleteUserData(userId, "artists", selectedArtists);
-    step4.classList.remove("active");
-    step5.classList.add("active");
-  }
-})
+  saveCompleteUserData(userId, "artists", selectedArtists);
 
-back3Btn.addEventListener('click',()=>{
   step4.classList.remove("active");
-  step2.classList.add("active");
-  
-})
+  step5.classList.add("active");
+  scrollTop();
+
+  return true;
+}
+
 //Step 5 
 const genreChipContainer=document.querySelector(".genre-chip-container")
 
@@ -991,23 +976,21 @@ const genreChipContainer=document.querySelector(".genre-chip-container")
 const genreChips = {
   music: [
   "Pop","Hiphop","EDM","World","Jazz","Folk",
-  "R & B","Blues","Country","Audio Engineer","Studio Musician","Musician","Classical","Rock" 
+  "R & B","Blues","Country","Audio Engineer","Studio Musician","Musician","Classical","Rock","Other" 
 ],
-
-    dance: [
-    "Ballet Dancer","Contemporary","Hip Hop","Kathak",
-    "Bharatanatyam","Salsa","Jazz Dance","Folk Dance",
-    "Choreographer","Freestyle","Breakdance","Kuchipudi"
+ dance: [
+    "Ballet", "Contemporary","Hip Hop","Kathak","Bharatanatyam","Salsa","Jazz","Folk","Breakdance",
+    "Kuchipudi","Modern","Tap Dance"
   ],
 
   film: [
-    "Actor","Director","Producer","Cinematographer",
-    "Screenwriter","Editor","Playback Singer",
-    "Stunt Artist","Art Director","Costume Designer",
-    "Film Composer","Assistant Director"
+    "Action","Drama","Comedy","Thriller","Romance","Horror","Sci-Fi","Fantasy",
+    "Documentary","Animation","Adventure","Crime"
   ]
+    
 };
 
+//render genre chips based on selected artist
 let selectedGenres=[];
 
 function renderGenreChips(){
@@ -1028,6 +1011,7 @@ function renderGenreChips(){
 }
 renderGenreChips();
 
+//click function for genre chips
 genreChipContainer.addEventListener("click", (e) => {
   const chip = e.target.closest(".chip");
   if (!chip) return;
@@ -1036,34 +1020,34 @@ genreChipContainer.addEventListener("click", (e) => {
 
   selectedGenres = [...genreChipContainer.querySelectorAll(".chip.active")]
     .map(c => c.textContent);
-
-  console.log(selectedGenres);
+  
 });
 
 
-continue4Btn.addEventListener("click",()=>{
-  const error=step5.querySelector(".error");
-  if(selectedGenres.length==0){
-    error.textContent="please select atleast one genre"
+function handleStep5() {
+  const error = step5.querySelector(".error");
+
+  if (selectedGenres.length === 0) {
+    error.textContent = "please select atleast one genre";
+    return false;
   }
-  else if(selectedGenres.length>0){
-  error.textContent=""
-  genreChipContainer.querySelectorAll(".chip").forEach(chip=>chip.classList.remove("active"));
+
+  error.textContent = "";
 
   const userId = Number(sessionStorage.getItem("currentUserId"));
-    saveCompleteUserData(userId, "genres", selectedGenres) ;
-    step5.classList.remove("active");
-    step6.classList.add("active");
-  }
-})
+  saveCompleteUserData(userId, "genres", selectedGenres);
 
-back4Btn.addEventListener('click',()=>{
   step5.classList.remove("active");
-  step4.classList.add("active");
-})
+  step6.classList.add("active");
+  scrollTop();
+
+  return true;
+}
+
 //Step 6
 const profieInputs=step6.querySelectorAll("input ,textarea");
 
+//validate profile inputs
 function validateProfileInputs(){
   let isValid = true;
 
@@ -1097,6 +1081,7 @@ function validateProfileInputs(){
   return isValid;
 }
 
+//del profile input data
 
 function delProfileInputData(){
   profieInputs.forEach(inp=>{
@@ -1110,12 +1095,36 @@ function delProfileInputData(){
   resetPhotoInput();
 }
 
+//adding input event for profile inputs
 profieInputs.forEach(inp=>{
+  const formGroup = inp.closest(".form-group");
+  const errorElement = formGroup.querySelector(".error");
   inp.addEventListener("input",()=>{
-    validateProfileInputs();
+    if(inp.id === "photo"){
+      if(!validatePhoto(inp, formGroup, errorElement)){
+        isValid = false;
+      }
+    }
+    else if(inp.id === "resume"){
+      if(!validateResume(inp, formGroup, errorElement)){
+        isValid = false;
+      }
+    }
+
+    else{
+      const value = inp.value.trim();
+
+      if(value === ""){
+        errorElement.textContent = `please enter the ${inp.name}`;
+        isValid = false;
+      } else {
+        errorElement.textContent = "";
+      }
+    }
   })
 })
 
+//adding change function for profile photo input
 const photoInput = step6.querySelector("#photo");
 const photoPreview = step6.querySelector(".photo-wrapper .add-img");
 const photoText = step6.querySelector(".photo-text");
@@ -1140,6 +1149,7 @@ photoInput.addEventListener("change", (e)=>{
   photoText.classList.add("not-active"); 
 });
 
+//validate profile photo input
 function validatePhoto(input, formGroup, errorElement){
   const file = input.files[0];
 
@@ -1168,6 +1178,7 @@ function validatePhoto(input, formGroup, errorElement){
   return true;
 }
 
+//remove the added photo from the profile input
 function resetPhotoInput(){
   const photoGroup=step6.querySelector(".photo-group")
   photoGroup.classList.remove("uploaded")
@@ -1177,6 +1188,7 @@ function resetPhotoInput(){
   photoText.classList.remove("not-active"); 
 }
 
+//validate resume input
 function validateResume(input, formGroup, errorElement){
   const imgWrapper=formGroup.querySelector(".img-wrapper");
   const resumeImg=formGroup.querySelector(".add-img");
@@ -1185,18 +1197,14 @@ function validateResume(input, formGroup, errorElement){
   const fileName=resumePreview.querySelector(".file-name");
   const fileSize=resumePreview.querySelector(".file-size");
   const file = input.files[0];
-  // con
+
 
   if(!file){
     errorElement.textContent="";
     return true; 
   }
 
-  const validTypes = [
-    "application/pdf",
-    // "application/msword",
-    // "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-  ];
+  const validTypes = ["application/pdf",];
 
   if(!validTypes.includes(file.type)){
 
@@ -1217,7 +1225,6 @@ function validateResume(input, formGroup, errorElement){
   resumePreview.classList.add("active");
   fileName.textContent = file.name;
 
-  // file size
   const sizeKB = (file.size / 1024).toFixed(1);
   fileSize.textContent = `${sizeKB} KB`;
 
@@ -1225,6 +1232,7 @@ function validateResume(input, formGroup, errorElement){
   return true;
 }
 
+//remove the added resume from the resume input
 function resetResumeInput(){
   const formGroup=step6.querySelector(".resume-group");
   const imgWrapper=formGroup.querySelector(".img-wrapper");
@@ -1243,16 +1251,9 @@ function resetResumeInput(){
   fileSize.textContent = "";
 }
 
-// function fileToBase64(file){
-//   return new Promise((resolve,reject)=>{
-//     const reader = new FileReader();
-//     reader.readAsDataURL(file);
-//     reader.onload = ()=> resolve(reader.result);
-//     reader.onerror = err => reject(err);
-//   });
-// }
 
-async function getProfileData(){
+//get the profile data
+function getProfileData(){
   const data = {
     resume:{fileName:"",fileSize:""},
   };
@@ -1276,24 +1277,22 @@ async function getProfileData(){
   return data;
 }
 
-continue5Btn.addEventListener('click',async()=>{
-  if (validateProfileInputs()) {
-
-    const profileData=await getProfileData();
-    const userId = Number(sessionStorage.getItem("currentUserId"));
-
-    saveCompleteUserData(userId, "profile", profileData);
-    delProfileInputData();
-
-    step6.classList.remove("active");
-    step7.classList.add("active")
+function handleStep6(){
+   if (!validateProfileInputs()) {
+    return false;
   }
-})
 
-back5Btn.addEventListener('click',()=>{
+
+  const profileData= getProfileData();
+  const userId = Number(sessionStorage.getItem("currentUserId"));
+
+  saveCompleteUserData(userId, "profile", profileData);
+
   step6.classList.remove("active");
-  step5.classList.add("active");
-})
+  step7.classList.add("active");
+  scrollTop();
+  return true;
+}
 
 
 //Step 7
@@ -1301,8 +1300,9 @@ back5Btn.addEventListener('click',()=>{
 const linksWrapper = step7.querySelector(".portfolio-links");
 const videoInput = step7.querySelector("#video");
 const portfolioContainer = document.querySelector(".portfolio-links");
-portfolioContainer.addEventListener("click", (e) => {
 
+//adding click function for portfolio link inputs 
+portfolioContainer.addEventListener("click", (e) => {
   if (e.target.closest(".add-link-btn")) {
 
     const inputs = portfolioContainer.querySelectorAll(".portfolio-input");
@@ -1336,8 +1336,8 @@ portfolioContainer.addEventListener("click", (e) => {
 });
 
 
+//validate portfolio link input
 const urlRegex = /^(https?:\/\/)?(www\.)?[a-zA-Z0-9\-]+\.[a-zA-Z]{2,}(\S*)$/;
-
 
 portfolioContainer.addEventListener("input", (e) => {
   if (!e.target.classList.contains("portfolio-input")) return;
@@ -1371,13 +1371,13 @@ function clearError(input) {
   error.textContent = "";
 }
 
-
-
+//remove portfolio link
 portfolioContainer.addEventListener("click", (e) => {
   if (!e.target.closest(".remove-link")) return;
   e.target.closest(".portfolio-link").remove();
 });
 
+//get all the  portfolio links
 function getAllLinks() {
   const arr = [];
   portfolioContainer.querySelectorAll("input").forEach(inp => {
@@ -1387,7 +1387,7 @@ function getAllLinks() {
   return arr;
 }
 
-
+//change and validate function for video input
 const previewContainer = document.querySelector(".video-preview-container");
 const videoError = videoInput.closest(".form-group").querySelector(".error");
 
@@ -1431,19 +1431,21 @@ videoInput.addEventListener("change", () => {
     removeVideo();
    
   });
-   function removeVideo(){
-      const removeVideoBtns=step7.querySelectorAll(".remove-video-btn");
-      removeVideoBtns.forEach(btn=>{
-        btn.addEventListener("click",()=>{
-          const videoItem=btn.parentElement;
-          videoItem.remove();
-        })
+
+  function removeVideo(){
+    const removeVideoBtns=step7.querySelectorAll(".remove-video-btn");
+    removeVideoBtns.forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const videoItem=btn.parentElement;
+        videoItem.remove();
       })
-    }
+    })
+  }
 
   videoInput.value = "";
 });
 
+//delete all the portfolio links and video from the input
 function removePortfolioData(){
   previewContainer.innerHTML="";
   const portfolioLinks = portfolioContainer.querySelectorAll(".portfolio-link");
@@ -1452,7 +1454,7 @@ function removePortfolioData(){
     if (index !== 0) {
       link.remove();
     }
-    portfolioLinks[0].value="";
+    portfolioLinks[0].querySelector(".portfolio-input").value="";
   });
 
   const errors=step7.querySelectorAll(".error");
@@ -1460,7 +1462,7 @@ function removePortfolioData(){
 }
 
 
-
+//validate portfolio data
 function validatePortfolioData(data) {
   const linksEmpty = !data || data.links.length==0;
   const videosEmpty = !data || data.videos.length==0;
@@ -1468,18 +1470,18 @@ function validatePortfolioData(data) {
   let hasError = false;
 
   const inputs = portfolioContainer.querySelectorAll(".portfolio-input");
-    inputs.forEach(inp=>{
-      if(inp.value===""){
-        hasError=true;
-        showError(inp,"please enter the link");
-      }
-      else  if (!urlRegex.test(inp.value)) {
-        showError(inp, "please enter the valid link");
-        hasError=true;
-      }
-      else{
-        clearError(inp)
-      }
+  inputs.forEach(inp=>{
+    if(inp.value===""){
+      hasError=true;
+      showError(inp,"please enter the link");
+    }
+    else  if (!urlRegex.test(inp.value)) {
+      showError(inp, "please enter the valid link");
+      hasError=true;
+    }
+    else{
+      clearError(inp)
+    }
   })
 
 
@@ -1494,7 +1496,7 @@ function validatePortfolioData(data) {
 }
 
 
-
+//get portfolio data
 function getPortfolioData(){
   const data={};
   const links = [];
@@ -1524,31 +1526,30 @@ function getPortfolioData(){
   
 }
 
-continue6Btn.addEventListener("click", () => {
+function handleStep7(){
   const portfolioData=getPortfolioData();
 
   if(validatePortfolioData(portfolioData)){
-    return;
+    return false;
   }
-  else{
-    const userId = Number(sessionStorage.getItem("currentUserId"));
  
-    saveCompleteUserData(userId, "portfolio", portfolioData);
-    removePortfolioData();
-  }
+  const userId = Number(sessionStorage.getItem("currentUserId"));
+ 
+  saveCompleteUserData(userId, "portfolio", portfolioData);
+  
   step7.classList.remove("active");
   step8.classList.add("active");
-})
+  scrollTop();
+  return true;
 
-back6Btn.addEventListener('click',()=>{
-  step7.classList.remove("active");
-  step6.classList.add("active");
-})
+}
+
 
 //step 8
 const checkboxes = step8.querySelectorAll('.form-group input[type="checkbox"]');
 const error = step8.querySelector(".error");
 const descInputs=step8.querySelectorAll(".desc-input");
+
 
 checkboxes.forEach(cb => {
   cb.addEventListener("change", handleCheck);
@@ -1567,17 +1568,18 @@ function handleCheck() {
       if (!cb.checked) cb.disabled = true;
       error.textContent="";
     });
-    continue7Btn.removeAttribute("disabled");
-    continue7Btn.classList.remove("not-active");
+    continueBtn.removeAttribute("disabled");
+    continueBtn.classList.remove("not-active");
   } else {
     checkboxes.forEach(cb => cb.disabled = false);
     descInputs.forEach(inp=>inp.classList.remove("active"));
-    continue7Btn.classList.add("not-active");
-    continue7Btn.setAttribute("disabled", true);
-    error.textContent="Please select atleast 3 inputs"
+    continueBtn.classList.add("not-active");
+    continueBtn.setAttribute("disabled", true);
+    error.textContent="Please select 3 inputs"
   }
 }
 
+// validate personality data
 function validatePersonality(){
   const activeInputs = step8.querySelectorAll(".desc-input.active");
   let data = [];
@@ -1600,16 +1602,6 @@ function validatePersonality(){
   if (isValid) {
     error.textContent = "Please fill the appropriate input fields";
   } else {
-    checkboxes.forEach(cb =>{
-      cb.disabled = false;
-      cb.checked = false;  
-    })
-    descInputs.forEach(inp=>{
-      inp.classList.remove("active");
-      inp.value="";
-    });
-    continue7Btn.classList.add("not-active");
-    continue7Btn.setAttribute("disabled", true);
     error.textContent = "";
   }
 
@@ -1617,28 +1609,27 @@ function validatePersonality(){
 }
 
 
-continue7Btn.addEventListener('click', () => {
+function handleStep8(){
   const result = validatePersonality();
-
-  if (!result.isValid) {
-    const userId = Number(sessionStorage.getItem("currentUserId"));
-    saveCompleteUserData(userId, "personality", result.data);
-    step8.classList.remove("active");
-    step9.classList.add("active");
+  if (result.isValid) {
+    return false;
   }
-});
-
-back7Btn.addEventListener('click',()=>{
+  
+  const userId = Number(sessionStorage.getItem("currentUserId"));
+  saveCompleteUserData(userId, "personality", result.data);
   step8.classList.remove("active");
-  step7.classList.add("active");
-})
+  step9.classList.add("active");
+  scrollTop();
+
+  return true;
+  
+}
 
 //step 9 
 
 const pickOutInputs=step9.querySelectorAll("input[type='range']");
 
-
-continue8Btn.addEventListener('click', () => {
+function handleStep9(){
   const data=[];
   const userId = Number(sessionStorage.getItem("currentUserId"));
 
@@ -1646,22 +1637,18 @@ continue8Btn.addEventListener('click', () => {
   saveCompleteUserData(userId, "pickout", data);
   step9.classList.remove("active");
   step10.classList.add("active");
+  scrollTop();
 
-})
-
-back8Btn.addEventListener('click',()=>{
-  step9.classList.remove("active");
-  step8.classList.add("active");
-})
+  return true;
+}
 
 //step 10
-
 const contactListItems=step10.querySelectorAll(".contact-list li");
 const scheduleListitems=step10.querySelectorAll(".schedule-list li");
 const goalChips=step10.querySelectorAll(".goals-container .chip");
 const placeChips=step10.querySelectorAll(".place-container .chip");
 
-
+//click function for workstyle chips
 contactListItems.forEach(li=>li.addEventListener('click',()=>{
   contactListItems.forEach(item=>item.classList.remove("active"));
   li.classList.add("active");
@@ -1685,7 +1672,7 @@ function isSelected(items) {
   return [...items].some(item => item.classList.contains("active"));
 }
 
-
+//validate workstyle data
 function validateWorkStyleData() {
   const error = step10.querySelector(".error");
 
@@ -1703,6 +1690,7 @@ function validateWorkStyleData() {
   return true;
 }
 
+//get workstyle data
 function getWorkStyleData() {
   return {
     contact: [...contactListItems]
@@ -1720,7 +1708,8 @@ function getWorkStyleData() {
   };
 }
 
-function DelWorkStyleData(){
+//delete workstyle data
+function delWorkStyleData(){
   const error=step10.querySelector(".error")
   contactListItems.forEach(item=>item.classList.remove("active"));
   scheduleListitems.forEach(item=>item.classList.remove("active"));
@@ -1729,33 +1718,33 @@ function DelWorkStyleData(){
   error.textContent="";
 }
 
-continue9Btn.addEventListener('click', () => {
-  if(validateWorkStyleData()){
-    const data=getWorkStyleData();
-    DelWorkStyleData();
-    const userId = Number(sessionStorage.getItem("currentUserId"));
- 
-    saveCompleteUserData(userId, "workstyle", data);
-    step10.classList.remove("active");
-    step11.classList.add("active");
-    }
-})
+function handleStep10(){
+  if(!validateWorkStyleData()){
+    return false;
+  }
 
-back9Btn.addEventListener('click', () => {
+  const data=getWorkStyleData();
+    
+  const userId = Number(sessionStorage.getItem("currentUserId"));
+ 
+  saveCompleteUserData(userId, "workstyle", data);
   step10.classList.remove("active");
-  step9.classList.add("active");
-})
+  step11.classList.add("active");
+  scrollTop();
+  return true;
+  
+}
+
 
 //step 11
-
 const publishCards=step11.querySelectorAll(".publish-card");
 
 publishCards.forEach(card=>card.addEventListener('click',()=>{
-  // publishCards.forEach(card=>card.classList.remove("active"));
   card.classList.toggle("active");
   validatePublishData();
 }));
 
+//validate publish data
 function validatePublishData(){
   const error = step11.querySelector(".error");
 
@@ -1770,6 +1759,7 @@ function validatePublishData(){
   return isValid;
 }
 
+//get publish data
 function getPublishData() {
   const data = [];
 
@@ -1784,30 +1774,30 @@ function getPublishData() {
 }
 
 
-continue10Btn.addEventListener('click',()=>{
-  if(validatePublishData()){
-    const data=getPublishData();
-
-    const userId = Number(sessionStorage.getItem("selectedId"));
-    
-    saveCompleteUserData(userId, "publish", data);
-    sessionStorage.removeItem("selectedId");
-    const users=getRegisteredUsers();
-    const loggedUser=JSON.parse(sessionStorage.getItem("loggedUser"));
-    const user=users.find(user=>user.email==loggedUser.email);
-    addData(user)
-  
-    window.location.href="./artist.html"
-    loginBtn1.classList.add("not-active");
-    logoutBtn.classList.remove("not-active");
-
+function handleStep11(){
+  if(!validatePublishData()){
+    return false;
   }
-})
 
-back10Btn.addEventListener('click',()=>{
-  step11.classList.remove("active");
-  step10.classList.add("active");
-})
+  const data=getPublishData();
+
+  const userId = Number(sessionStorage.getItem("selectedId"));
+    
+  saveCompleteUserData(userId, "publish", data);
+  sessionStorage.removeItem("selectedId");
+
+  const users=getRegisteredUsers();
+  const loggedUser=JSON.parse(sessionStorage.getItem("loggedUser"));
+  const user=users.find(user=>user.email==loggedUser.email);
+  addData(user)
+  deleteAllData();
+  sessionStorage.removeItem("currentUserId");
+  body.classList.remove("not-active")
+  window.location.href="./artist.html"
+  loginBtn1.classList.add("not-active");
+  logoutBtn.classList.remove("not-active");
+  return true;
+}
 
 if(sessionStorage.getItem("selectedId")){
   sessionStorage.removeItem("selectedId")
@@ -1843,3 +1833,90 @@ sessionStorage.setItem("artists",JSON.stringify(artists))
 
 }
 
+
+function deleteAllData(){
+  const inputs=registerFormSecion.querySelectorAll("input");
+  inputs.forEach(inp=>inp.value="");
+
+  const checkBoxInputs=document.querySelectorAll("input[type='checkbox']")
+  checkBoxInputs.forEach(inp=>inp.checked=false)
+ 
+  const errors=registerFormSecion.querySelectorAll("errors");
+  errors.forEach(err=>err.textContent="");
+
+  pickOutInputs.forEach(inp=>inp.value=50);
+
+  delFormData();
+   
+  checkboxes.forEach(cb => cb.disabled = false);
+  descInputs.forEach(inp=>inp.classList.remove("active"));
+  continueBtn.classList.add("not-active");
+  continueBtn.setAttribute("disabled", true);
+
+  artistChipContainer.querySelectorAll(".chip.active").forEach(chip=>chip.classList.remove("active"));
+  genreChipContainer.querySelectorAll(".chip.active").forEach(chip=>chip.classList.remove("active"));
+  publishCards.forEach(card=>card.classList.remove("active"));
+
+  delProfileInputData();
+  removePortfolioData();
+  delWorkStyleData();
+}
+
+backBtn.addEventListener("click", () => {
+
+  if (currentStep === 0) {
+    window.location.href = "./index.html";
+    return;
+  }
+
+  steps[currentStep].classList.remove("active");
+  if(currentStep==3){
+    currentStep--;
+  }
+  currentStep--;
+  steps[currentStep].classList.add("active");
+  
+  scrollTop();
+});
+
+// backBtn.addEventListener("click",()=>{
+//   if(currentStep==0){
+//     window.location.href="./index.html"
+
+//   }
+//   else if(currentStep==2){
+//     steps[currentStep-2].classList.remove("active");
+//     steps[currentStep-1].classList.add("active");
+//     scrollTop();
+//   }
+//   else{
+//     steps[currentStep].classList.remove("active");
+//     steps[currentStep-1].classList.add("active");
+//     scrollTop();
+//   }
+//   currentStep==0?currentStep=0:currentStep--;
+// })
+
+const stepHandlers = {
+  0: handleStep1,
+  1: handleStep2,
+  3: handleStep4, 
+  4: handleStep5,
+  5: handleStep6,
+  6: handleStep7,
+  7: handleStep8,
+  8: handleStep9,
+  9: handleStep10,
+  10: handleStep11
+};
+continueBtn.addEventListener("click", async () => {
+  const handler = stepHandlers[currentStep];
+  if (!handler) return;
+
+  const isValid = await handler();
+
+  if (!isValid) return;
+
+  currentStep++;
+
+});
